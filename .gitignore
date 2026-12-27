@@ -1,0 +1,13 @@
+data/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+SPEC.md
+cache/
+results/cache/
+results/smoke/
+drafts/
+results/samples/
+results/check_*/samples/
+results/check_*/cache/
