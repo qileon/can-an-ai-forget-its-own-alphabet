@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can an AI forget its own alphabet?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <h1>Can an AI forget its own alphabet?</h1>
+      <p class="subtitle">Each generation learned to write only from the drawings of the one before it.</p>
+    </header>
+
+    <div id="missing-data" class="card notice" hidden>
+      No exported demo data was found. Run <code>export_demo.py</code> to generate <code>docs/data.js</code> and <code>docs/sprites/</code>.
+    </div>
+
+    <div id="app" hidden>
+      <section class="card word-card" aria-label="Word writer">
+        <div class="word-bar">
+          <label for="word-input" class="field-label">Write a word</label>
+          <input
+            id="word-input"
+            class="word-input"
+            type="text"
+            value="BANANA"
+            maxlength="12"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="BANANA"
+            aria-label="Write a word using letters A to Z, up to 12 letters"
+          >
+          <span class="word-hint">A to Z, up to 12 letters</span>
+        </div>
+        <div id="word-output" class="word-output" aria-live="polite"></div>
+      </section>
+
+      <section class="card controls-card" aria-label="Generation and condition controls">
+        <div class="slider-row">
+          <button id="play-btn" class="btn btn-primary" type="button" aria-label="Play generations">Play</button>
+          <div class="slider-wrap">
+            <div class="slider-meta">
+              <label for="gen-slider" class="field-label">Generation <strong id="gen-value">0</strong></label>
+              <span id="mean-read-value" class="secondary-text tabular">Read 0% · Variety 0%</span>
+            </div>
+            <input id="gen-slider" class="gen-slider" type="range" min="0" max="20" step="1" value="0">
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <span class="field-label">Share of real letters</span>
+            <div id="share-buttons" class="segmented" role="group" aria-label="Share of real letters"></div>
+          </div>
+
+          <div id="family-group" class="control-group">
+            <span class="field-label">Model</span>
+            <div id="family-buttons" class="segmented" role="group" aria-label="Model family"></div>
+          </div>
+
+          <div class="control-group control-group-action">
+            <span class="field-label">Sample</span>
+            <button id="shuffle-btn" class="btn" type="button">Shuffle drawings</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-header">
+            <span class="field-label">Readable and varied, over generations</span>
+            <span id="seed-info" class="secondary-text"></span>
+          </div>
+          <div class="chart-stage">
+            <svg id="trend-chart" class="trend-chart" viewBox="0 0 860 175" role="img" aria-label="Readable and varied, over generations"></svg>
+            <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-section" aria-label="Alphabet grid">
+        <div id="letter-grid" class="letter-grid"></div>
+      </section>
+
+      <section class="card explain-card" aria-labelledby="explain-heading">
+        <h2 id="explain-heading">What is going on</h2>
+        <p>
+          Generation 0 learns to draw letters from real human handwriting. Each next generation learns from scratch using drawings from the generation before, plus a small share of real letters when that setting is above 0%. Read is how often a separate network trained on real letters names the right letter. Variety is how much the drawings of one letter differ from each other, where 100% means as much variety as real handwriting.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
