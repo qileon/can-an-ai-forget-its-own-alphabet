@@ -19,9 +19,19 @@ Open `docs/index.html` in a browser. Write a word and move the slider through th
 I measure two things in every generation, with a separate network that was trained on real letters only:
 
 - **Read:** how often it names the right letter. It gets 93% of real letters right.
-- **Variety:** how much the drawings of one letter differ from each other. 100% means as much as real handwriting.
+- **Variety:** how much the drawings of one letter differ from each other. The reading network turns every image into 128 numbers before it names a letter. For each letter I take the standard deviation of these numbers over 200 drawings, average it, and divide it by the same value for real letters. 100% means as much variety as real handwriting.
 
 I used two types of model. A **flow** model starts from noise and turns it into a letter in small steps. This is the idea behind many image generators. A **VAE** squeezes each image into a few numbers and learns to draw it back.
+
+| | Flow | VAE |
+| --- | --- | --- |
+| Method | Conditional flow matching with straight paths | Conditional VAE |
+| Network | Small U-Net | Fully connected layers, 16 latent numbers |
+| Parameters | 855,236 | 2,106,416 |
+| Drawing | 9 Heun steps | One pass |
+| Training per generation | AdamW, learning rate 0.002, 2,000 steps with 512 images (about 39 epochs) | The same |
+
+Both get the letter as an input, and all images are 28x28 pixels.
 
 ## What I found
 
@@ -29,8 +39,10 @@ I used two types of model. A **flow** model starts from noise and turns it into 
 
 | Model | Read, generation 0 | Read, generation 20 | Variety, generation 0 | Variety, generation 20 |
 | --- | --- | --- | --- | --- |
-| Flow | 79% | **20%** | 100% | 77% |
-| VAE | 82% | 83% | 87% | **38%** |
+| Flow | 79.2 ± 0.3% | **20.0 ± 1.5%** | 100.2 ± 0.4% | 77.3 ± 0.3% |
+| VAE | 82.2 ± 0.9% | 83.1 ± 5.3% | 87.3 ± 2.0% | **38.4 ± 0.6%** |
+
+These are the mean and standard deviation of three runs.
 
 **The flow model forgets.** The lines get gaps, and after 20 generations the letters are groups of dots.
 
@@ -54,14 +66,14 @@ The order is not random. If I rank the letters by how often they are read over g
 
 | Real letters in training | Flow, read | Flow, variety | VAE, read | VAE, variety |
 | --- | --- | --- | --- | --- |
-| 0% | 20% | 77% | 83% | 38% |
-| 1% | 21% | 80% | 81% | 46% |
-| 5% | 30% | 88% | 76% | 62% |
-| 10% | 42% | 94% | 73% | 71% |
+| 0% | 20 ± 2% | 77 ± 0.3% | 83 ± 5% | 38 ± 1% |
+| 1% | 21% | 80% | 81 ± 9% | 46 ± 4% |
+| 5% | 30% | 88% | 76 ± 4% | 62 ± 4% |
+| 10% | 42% | 94% | 73 ± 2% | 71 ± 1% |
 
-All numbers are from generation 20. 1% does almost nothing for the flow model. 5% and 10% slow the loss down, but even with 10% the letters are far from the 79% of generation 0.
+All numbers are from generation 20. Those with ± are the mean and standard deviation of three runs, the others are one run. 1% does almost nothing for the flow model. 5% and 10% slow the loss down, but even with 10% the letters are far from the 79% of generation 0.
 
-For the VAE, real letters keep the variety and make the drawings a little harder to read. My guess is that real handwriting is messy, so a model that keeps the mess is read less often.
+For the VAE, real letters keep the variety and make the drawings a little harder to read. One possible reason is that more varied letters are harder for the reading network. I did not test this.
 
 ### Is it only my settings?
 
@@ -69,9 +81,11 @@ The flow model draws in 9 steps and trains for 2,000 steps, which is not much. I
 
 | Setting | Read, generation 0 | Read, generation 5 |
 | --- | --- | --- |
-| Normal | 79% | 47% |
+| Normal, same random seed | 79% | 47% |
 | 27 drawing steps | 79% | 45% |
 | 4,000 training steps | 82% | 56% |
+
+Each row is one run. The mean of the three normal runs at generation 5 is 47.7 ± 1.3%.
 
 Going from 9 to 27 drawing steps did not help. Longer training makes the first generation better and the loss slower, but the letters still go. So the speed depends on my settings, and a better model would probably need more generations to get this bad. I did not find a setting that stops it, but I only tried these two.
 
