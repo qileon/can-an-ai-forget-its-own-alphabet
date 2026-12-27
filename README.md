@@ -8,7 +8,7 @@ The answer depends on the type of model. One type forgets the alphabet. The othe
 
 ## Try it
 
-Open `docs/index.html` in a browser. Write a word and move the slider through the generations.
+[Open the demo](https://qileon.github.io/can-an-ai-forget-its-own-alphabet/), write a word and move the slider through the generations. It also works offline: open `docs/index.html` in a browser.
 
 ## How it works
 
