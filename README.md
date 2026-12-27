@@ -29,7 +29,7 @@ I used two types of model. A **flow** model starts from noise and turns it into 
 
 | Model | Read, generation 0 | Read, generation 20 | Variety, generation 0 | Variety, generation 20 |
 | --- | --- | --- | --- | --- |
-| Flow | 79% | **19%** | 100% | 78% |
+| Flow | 79% | **20%** | 100% | 77% |
 | VAE | 82% | 83% | 87% | **38%** |
 
 **The flow model forgets.** The lines get gaps, and after 20 generations the letters are groups of dots.
@@ -46,20 +46,20 @@ If I had only checked whether the letters can be read, the VAE would look health
 
 ![Read share of every letter over the generations](figures/letters.png)
 
-I call a letter lost when it is read less than half as often as real examples of that letter. In the flow model D, G and Q are lost after one generation and A after one or two. M, W and I are never lost in 20 generations.
+I call a letter lost when it is read less than half as often as real examples of that letter. In the flow model D and G are lost after one generation, A and Q after one or two. M, W and I are never lost in 20 generations.
 
-The order is not random. If I rank the letters by how often they are read over generations 1 to 20, two runs with different random seeds give almost the same list (rank correlation 0.97). A part of this is simple: letters that generation 0 already draws badly also stay low later (0.80). My guess for the rest is that a few broken lines can still pass for an M, a W or an I, but not for a D. I did not test that.
+The order is not random. If I rank the letters by how often they are read over generations 1 to 20, three runs with different random seeds give almost the same list (rank correlation 0.96 to 0.98). A part of this is simple: letters that generation 0 already draws badly also stay low later (0.74). My guess for the rest is that a few broken lines can still pass for an M, a W or an I, but not for a D. I did not test that.
 
 ### Does some real data help?
 
 | Real letters in training | Flow, read | Flow, variety | VAE, read | VAE, variety |
 | --- | --- | --- | --- | --- |
-| 0% | 19% | 78% | 83% | 38% |
+| 0% | 20% | 77% | 83% | 38% |
 | 1% | 21% | 80% | 81% | 46% |
-| 5% | not finished | not finished | 76% | 62% |
+| 5% | 30% | 88% | 76% | 62% |
 | 10% | 42% | 94% | 73% | 71% |
 
-All numbers are from generation 20. 1% does almost nothing for the flow model. 10% slows the loss down a lot, but the letters are still far from the 79% of generation 0.
+All numbers are from generation 20. 1% does almost nothing for the flow model. 5% and 10% slow the loss down, but even with 10% the letters are far from the 79% of generation 0.
 
 For the VAE, real letters keep the variety and make the drawings a little harder to read. My guess is that real handwriting is messy, so a model that keeps the mess is read less often.
 
@@ -86,10 +86,10 @@ Going from 9 to 27 drawing steps did not help. Longer training makes the first g
 ## Limits
 
 - Small models and 28x28 images. This says little about how fast a large model would fail.
-- The flow model was run with 2 seeds at 0%, and with 1 seed at 1% and 10%. Every VAE setting has 3 seeds.
+- The flow model was run with 3 seeds at 0%, and with 1 seed at 1%, 5% and 10%. Every VAE setting has 3 seeds.
 - The control runs in the last table have 1 seed.
 - The real letters are the same fixed group in every generation. New real letters each time could help more.
-- Read is the opinion of a network. A second network of another type gives nearly the same numbers (19% for the flow model at generation 20).
+- Read is the opinion of a network. A second network of another type gives nearly the same numbers (20% for the flow model at generation 20).
 - EMNIST mixes capital and small letters. After 20 generations some VAE letters are a shape between the two. I tried to measure which form survives, but the network I trained for that was not reliable on such shapes, so I left it out.
 
 ## Run it
